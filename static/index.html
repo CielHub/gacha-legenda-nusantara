@@ -90,7 +90,7 @@
   <!-- ===== KOLEKSI ===== -->
   <section id="v-koleksi" class="tampilan">
     <div class="kepala-tampilan">
-      <h2>Koleksi <span class="redup" id="jumlahKoleksi">0/18</span></h2>
+      <h2>Koleksi <span class="redup" id="jumlahKoleksi">0/30</span></h2>
     </div>
     <div class="kontrol">
       <div class="grup-chip" id="pilihUrut">
@@ -149,6 +149,20 @@
       <button class="tombol utama" id="tutupHasil">Lanjut</button>
     </div>
   </div>
+</div>
+
+<!-- animasi kotak pusaka -->
+<div class="lapisan lapisan-kotak" id="lapisanKotak" hidden>
+  <div class="panggung">
+    <div class="sinar"></div>
+    <div class="kotak-pusaka" id="kotakPusaka">
+      <div class="kotak-css"><i></i></div>
+      <img src="img/kotak.webp" alt="" onerror="this.remove()">
+    </div>
+    <div class="teks-kotak">Membuka kotak pusaka...</div>
+  </div>
+  <div class="layar-kilat"></div>
+  <button class="tombol lewati" id="lewati">Lewati</button>
 </div>
 
 <!-- ganti nama -->

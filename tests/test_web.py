@@ -72,12 +72,42 @@ d = urut.daftar_koleksi("nama")
 cek("koleksi urut nama (insertion sort)", [k["nama"] for k in d] == sorted(k["nama"] for k in d))
 cek("filter SR hanya SR", all(k["rarity"] == "SR" for k in urut.daftar_koleksi("rarity", "SR")))
 
+# ---------- 1b. versi 2: 30 karakter, ilustrasi, kuis ----------
+from collections import Counter
+jumlah = Counter(r for _, r, _ in g.KARAKTER)
+cek("30 karakter: SSR 6, SR 10, R 14", len(g.KARAKTER) == 30 and jumlah == {"SSR": 6, "SR": 10, "R": 14})
+cek("nama karakter unik", len({n for n, _, _ in g.KARAKTER}) == 30)
+cek("nama file ilustrasi unik", len({g.nama_gambar(n) for n, _, _ in g.KARAKTER}) == 30)
+ada = [n for n, _, _ in g.KARAKTER if os.path.exists(os.path.join(g.FOLDER_STATIS, g.nama_gambar(n)))]
+cek(f"gambar_kartu: file ada -> alamat, tidak ada -> kosong ({len(ada)}/30 bergambar)",
+    all((g.gambar_kartu(n) != "") == (n in ada) for n, _, _ in g.KARAKTER))
+print("   tanpa ilustrasi (pakai inisial):", [n for n, _, _ in g.KARAKTER if n not in ada])
+cek("ilustrasi kecil (< 80 KB)", all(os.path.getsize(os.path.join(g.FOLDER_STATIS, g.nama_gambar(n))) < 80_000 for n in ada))
+cek("kuis: setiap soal 4 pilihan berbeda", all(len(set(p)) == 4 for _, p in g.SOAL_KUIS))
+cek("kuis: pertanyaan unik, minimal 30 soal", len({q for q, _ in g.SOAL_KUIS}) == len(g.SOAL_KUIS) >= 30)
+baru = ["Prabu Siliwangi", "Arjuna", "Bandung Bondowoso", "Aji Saka", "Putri Mandalika", "Raden Kian Santang",
+        "Si Pahit Lidah", "Si Lancang", "Putri Tangguk", "Toba", "Batu Menangis", "Si Kelingking"]
+teks_kuis = " ".join(q + " " + " ".join(p) for q, p in g.SOAL_KUIS)
+cek("kuis: setiap karakter baru punya soal", all(n in teks_kuis for n in baru))
+m = g.MesinGacha(); m.acak = random.Random(7); m.permata = 10 ** 9; dapat = set()
+for _ in range(300):
+    dapat |= {k["nama"] for k in m.tarik(10)}
+cek("semua 30 karakter bisa didapat", len(dapat) == 30)
+m = g.MesinGacha(); m.koleksi = {"Prabu Siliwangi": 1}
+k = [x for x in m.daftar_koleksi() if x["nama"] == "Prabu Siliwangi"][0]
+cek("koleksi mengirim alamat gambar", k["gambar"] == ("img/prabu-siliwangi.webp" if "Prabu Siliwangi" in ada else ""))
+
 # simpan versi lama (tanpa kunci baru) & file rusak
 os.makedirs(g.FOLDER_DATA, exist_ok=True)
 with open(g.FILE_SIMPAN, "w") as f:
     json.dump({"pemain": "Lama", "permata": 500, "pity": 3, "total_tarik": 3,
                "permata_terpakai": 480, "kode_terpakai": []}, f)
+with open(g.FILE_KOLEKSI, "w", encoding="utf-8") as f:
+    f.write("nama,rarity,jumlah,level\nGatotkaca,SSR,2,2\nSi Kancil,R,1,1\n")
 m = g.MesinGacha(); cek("simpanan versi lama terbaca", m.muat() is None and m.pemain == "Lama")
+cek("koleksi versi lama (18 karakter) tetap terbaca", m.koleksi == {"Gatotkaca": 2, "Si Kancil": 1})
+if os.path.exists(g.FILE_KOLEKSI):
+    os.remove(g.FILE_KOLEKSI)
 with open(g.FILE_SIMPAN, "w") as f:
     f.write("{rusak")
 m = g.MesinGacha(); pesan = m.muat()
@@ -102,6 +132,14 @@ def minta(alamat, isi=None, mentah=None):
 
 with urllib.request.urlopen(DASAR + "/") as r:
     cek("halaman utama tersaji", r.status == 200 and b"Legenda Nusantara" in r.read())
+daftar_img = ["/" + g.nama_gambar(n) for n in ada]
+if os.path.exists(os.path.join(g.FOLDER_STATIS, "img", "kotak.webp")):
+    daftar_img.append("/img/kotak.webp")
+ok = True
+for alamat in daftar_img:
+    with urllib.request.urlopen(DASAR + alamat) as r:
+        ok = ok and r.status == 200 and r.headers["Content-Type"] == "image/webp" and r.read(4) == b"RIFF"
+cek(f"{len(daftar_img)} file gambar tersaji sebagai image/webp", ok)
 s, d = minta("/api/state"); cek("GET state", s == 200 and d["state"]["permata"] == 1600)
 s, d = minta("/api/tarik", {"kali": 10}); cek("POST tarik 10x", s == 200 and len(d["hasil"]) == 10
                                              and d["state"]["permata"] == 0)
@@ -121,7 +159,7 @@ kunci = g.SOAL_KUIS[d["nomor"]][1][0]
 s, d2 = minta("/api/kuis/jawab", {"nomor": d["nomor"], "jawaban": kunci})
 cek("jawab benar +80", s == 200 and d2["benar"] and d2["tambah"] == 80)
 s, d2 = minta("/api/kuis/jawab", {"nomor": d["nomor"], "jawaban": kunci}); cek("jawab ulang -> 400", s == 400)
-s, d = minta("/api/koleksi?urut=nama&filter=SR"); cek("koleksi filter SR", s == 200 and len(d["kartu"]) == 6)
+s, d = minta("/api/koleksi?urut=nama&filter=SR"); cek("koleksi filter SR (10 kartu)", s == 200 and len(d["kartu"]) == 10)
 s, d = minta("/api/riwayat"); cek("riwayat 10 tarikan", s == 200 and d["total"] == 10)
 s, d = minta("/api/statistik"); cek("statistik total 10", s == 200 and d["statistik"]["total"] == 10)
 s, d = minta("/api/tidakada"); cek("alamat API salah -> 404", s == 404)

@@ -8,6 +8,7 @@ Materi yang diterapkan:
 - Try-except : penanganan file simpanan rusak dan permintaan yang salah
 - Regex      : validasi nama pemain dan format kode hadiah
 - Berkas     : progres disimpan ke JSON, koleksi dan riwayat ke CSV
+Versi 2: 30 karakter, ilustrasi kartu, dan animasi kotak pusaka saat menarik.
 Server hanya memakai pustaka bawaan Python (tanpa Flask, tanpa instalasi).
 Tidak ada uang sungguhan; Permata hanya mata uang simulasi.
 """
@@ -26,6 +27,7 @@ from urllib.parse import urlparse, parse_qs
 # ======================== KONFIGURASI ========================
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 FOLDER_STATIS = os.path.join(FOLDER, "static")
+FOLDER_GAMBAR = os.path.join(FOLDER_STATIS, "img")
 FOLDER_DATA = os.path.join(FOLDER, "data")
 FILE_SIMPAN = os.path.join(FOLDER_DATA, "simpan_gacha.json")
 FILE_KOLEKSI = os.path.join(FOLDER_DATA, "koleksi.csv")
@@ -58,12 +60,18 @@ KARAKTER = [
     ("Nyi Roro Kidul", "SSR", "Ratu Pantai Selatan"),
     ("Si Pitung", "SSR", "Jagoan Betawi"),
     ("Hang Tuah", "SSR", "Laksamana Lautan"),
+    ("Prabu Siliwangi", "SSR", "Raja Pajajaran"),
+    ("Arjuna", "SSR", "Pemanah Pandawa"),
     ("Sangkuriang", "SR", "Penendang Perahu"),
     ("Dayang Sumbi", "SR", "Putri Awet Muda"),
     ("Roro Jonggrang", "SR", "Putri Seribu Candi"),
     ("Timun Mas", "SR", "Gadis Pemberani"),
     ("Jaka Tarub", "SR", "Pencari Selendang"),
     ("Calon Arang", "SR", "Penyihir Girah"),
+    ("Bandung Bondowoso", "SR", "Pembangun Candi"),
+    ("Aji Saka", "SR", "Pembawa Aksara"),
+    ("Putri Mandalika", "SR", "Putri Nyale"),
+    ("Raden Kian Santang", "SR", "Pangeran Pajajaran"),
     ("Si Kancil", "R", "Si Cerdik"),
     ("Malin Kundang", "R", "Anak Durhaka"),
     ("Lutung Kasarung", "R", "Pangeran Kera"),
@@ -72,6 +80,12 @@ KARAKTER = [
     ("Bawang Putih", "R", "Gadis Baik Hati"),
     ("Bawang Merah", "R", "Saudari Iri"),
     ("Si Kabayan", "R", "Pemalas Jenaka"),
+    ("Si Pahit Lidah", "R", "Lidah Bertuah"),
+    ("Si Lancang", "R", "Saudagar Riau"),
+    ("Putri Tangguk", "R", "Petani Jambi"),
+    ("Toba (Samosir)", "R", "Nelayan Danau Toba"),
+    ("Darmi (Batu Menangis)", "R", "Gadis Pesolek"),
+    ("Si Kelingking", "R", "Si Kecil Sakti"),
 ]
 
 SOAL_KUIS = [
@@ -114,6 +128,41 @@ SOAL_KUIS = [
      ["Sunda (Jawa Barat)", "Betawi", "Bali", "Aceh"]),
     ("Labu kecil yang dipilih Bawang Putih ternyata berisi?",
      ["Emas dan perhiasan", "Ular dan kalajengking", "Beras", "Air laut"]),
+    ("Prabu Siliwangi dikenal sebagai raja dari kerajaan?",
+     ["Pajajaran", "Majapahit", "Sriwijaya", "Mataram"]),
+    ("Hewan yang sering dikaitkan dengan Prabu Siliwangi adalah?",
+     ["Harimau", "Gajah", "Naga", "Kuda"]),
+    ("Arjuna termasuk dalam kelompok lima bersaudara yang disebut?",
+     ["Pandawa", "Kurawa", "Punakawan", "Wali Songo"]),
+    ("Senjata andalan Arjuna adalah?",
+     ["Busur dan panah", "Gada", "Trisula", "Kujang"]),
+    ("Roro Jonggrang meminta Bandung Bondowoso membangun berapa candi dalam semalam?",
+     ["Seribu candi", "Seratus candi", "Sepuluh candi", "Lima ratus candi"]),
+    ("Dalam legenda, Aji Saka dikenal sebagai asal-usul?",
+     ["Aksara Jawa (Hanacaraka)", "Gamelan", "Batik", "Wayang kulit"]),
+    ("Raja raksasa pemakan manusia yang dikalahkan Aji Saka bernama?",
+     ["Dewata Cengkar", "Buto Ijo", "Rahwana", "Batara Kala"]),
+    ("Putri Mandalika dipercaya menjelma menjadi?",
+     ["Cacing laut (nyale)", "Ikan duyung", "Burung camar", "Batu karang"]),
+    ("Putri Mandalika adalah legenda dari pulau?",
+     ["Lombok", "Bali", "Sumbawa", "Flores"]),
+    ("Raden Kian Santang dikenal sebagai putra dari?",
+     ["Prabu Siliwangi", "Hayam Wuruk", "Airlangga", "Ken Arok"]),
+    ("Kesaktian Si Pahit Lidah adalah?",
+     ["Ucapannya bisa mengubah sesuatu menjadi batu", "Terbang tanpa sayap",
+      "Kebal semua senjata", "Menghilang di kegelapan"]),
+    ("Si Lancang adalah cerita rakyat dari daerah?",
+     ["Riau", "Aceh", "Bengkulu", "Banten"]),
+    ("Cerita Putri Tangguk berasal dari daerah?",
+     ["Jambi", "Lampung", "Kalimantan Timur", "Sulawesi Selatan"]),
+    ("Ikan yang ditangkap Toba berubah menjadi?",
+     ["Seorang perempuan cantik", "Seekor naga", "Sebongkah emas", "Sebuah perahu"]),
+    ("Siapakah nama anak Toba dalam legenda Danau Toba?",
+     ["Samosir", "Sigale-gale", "Malin", "Sangkuriang"]),
+    ("Di akhir legenda Batu Menangis, Darmi berubah menjadi?",
+     ["Batu", "Pohon beringin", "Burung", "Mata air"]),
+    ("Si Kelingking diberi nama demikian karena tubuhnya?",
+     ["Sebesar jari kelingking", "Sangat tinggi", "Berwarna emas", "Bersisik ikan"]),
 ]
 
 
@@ -129,6 +178,18 @@ def insertion_sort(data, kunci):
             j -= 1
         hasil[j + 1] = item
     return hasil
+
+
+def nama_gambar(nama):
+    """Nama file ilustrasi, contoh 'Toba (Samosir)' -> 'img/toba-samosir.webp'."""
+    slug = re.sub(r"[^a-z0-9]+", "-", nama.lower()).strip("-")
+    return f"img/{slug}.webp"
+
+
+def gambar_kartu(nama):
+    """Alamat ilustrasi bila filenya ada; string kosong agar halaman memakai inisial."""
+    alamat = nama_gambar(nama)
+    return alamat if os.path.exists(os.path.join(FOLDER_STATIS, alamat)) else ""
 
 
 def inisial(nama):
@@ -397,7 +458,7 @@ class MesinGacha:
                 continue
             jumlah, detik = PENGHASILAN[rarity]
             kartu.append({"nama": nama, "rarity": rarity, "julukan": julukan,
-                          "inisial": inisial(nama), "jumlah": self.koleksi.get(nama, 0),
+                          "inisial": inisial(nama), "gambar": gambar_kartu(nama), "jumlah": self.koleksi.get(nama, 0),
                           "level": self.level(nama), "hasil": jumlah * self.level(nama),
                           "detik": detik})
         if urut == "nama":
@@ -437,6 +498,7 @@ def ringkasan():
 def kartu_hasil(k):
     k = dict(k)
     k["inisial"] = inisial(k["nama"])
+    k["gambar"] = gambar_kartu(k["nama"])
     return k
 
 
@@ -452,7 +514,8 @@ def statistik_lengkap():
 class PenanganPermintaan(SimpleHTTPRequestHandler):
     # tipe file ditetapkan sendiri agar tidak bergantung pada pengaturan Windows
     extensions_map = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-                      ".js": "application/javascript; charset=utf-8", "": "application/octet-stream"}
+                      ".js": "application/javascript; charset=utf-8", ".webp": "image/webp",
+                      "": "application/octet-stream"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=FOLDER_STATIS, **kwargs)

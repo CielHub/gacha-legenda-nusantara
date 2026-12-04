@@ -8,6 +8,9 @@ let state = null;
 let urut = "rarity";
 let saring = "Semua";
 let soal = null;
+let pengatur = [];          // timer animasi kotak pusaka, dibatalkan oleh tombol Lewati
+let hasilTertunda = null;   // hasil tarikan yang menunggu animasi selesai
+const PERINGKAT = { R: 0, SR: 1, SSR: 2 };
 
 // ---------- komunikasi dengan server ----------
 async function api(alamat, isi) {
@@ -63,6 +66,15 @@ function perbaruiHeader(s) {
 }
 
 // ---------- kartu ----------
+function seniKartu(k, terkunci) {
+  // ilustrasi tokoh; bila file gambar tidak ada, inisial tetap tampil di belakangnya
+  const huruf = terkunci ? "?" : k.inisial;
+  const gambar = k.gambar
+    ? `<img class="gambar${terkunci ? " siluet" : ""}" src="${k.gambar}" alt="" loading="lazy" onerror="this.remove()">` : "";
+  const tanya = terkunci && k.gambar ? `<span class="tanya">?</span>` : "";
+  return `<div class="seni"><div class="wajah">${huruf}</div>${gambar}${tanya}</div>`;
+}
+
 function buatKartu(k, mode) {
   const el = document.createElement("div");
   const terkunci = mode === "koleksi" && k.jumlah === 0;
@@ -77,28 +89,56 @@ function buatKartu(k, mode) {
   }
   const bawah = mode === "koleksi" && !terkunci
     ? `<div class="yield">+${k.hasil} / ${k.detik} dtk</div>` : `<div class="bintang">${BINTANG[k.rarity]}</div>`;
-  el.innerHTML = `
+  el.innerHTML = `${seniKartu(k, terkunci)}
     <span class="rarity">${k.rarity}</span>${lencana}
-    <div class="wajah">${terkunci ? "?" : k.inisial}</div>
-    <div><div class="nama">${terkunci ? "???" : k.nama}</div>
-    <div class="julukan">${terkunci ? "Belum dimiliki" : k.julukan}</div></div>${bawah}`;
+    <div class="keterangan"><div class="nama">${terkunci ? "???" : k.nama}</div>
+    <div class="julukan">${terkunci ? "Belum dimiliki" : k.julukan}</div>${bawah}</div>`;
   return el;
 }
 
-// ---------- tarik ----------
-async function tarik(kali) {
-  $("tarik1").disabled = $("tarik10").disabled = true;
-  const data = await api("/api/tarik", { kali });
-  if (!data) { perbaruiHeader(state); return; }
+// ---------- animasi kotak pusaka ----------
+function hentikanAnimasi() {
+  pengatur.forEach(clearTimeout);
+  pengatur = [];
+}
+
+function jadwal(fungsi, ms) { pengatur.push(setTimeout(fungsi, ms)); }
+
+function animasiKotak(hasil, kali) {
+  // sinar kotak memberi petunjuk rarity tertinggi: biru (R), ungu (SR), emas (SSR)
+  const tertinggi = hasil.reduce((a, k) => (PERINGKAT[k.rarity] > PERINGKAT[a] ? k.rarity : a), "R");
+  const lapisan = $("lapisanKotak");
+  hasilTertunda = { hasil, kali };
+  lapisan.className = "lapisan lapisan-kotak sinar-R";
+  lapisan.hidden = false;
+  $("kotakPusaka").className = "kotak-pusaka goyang";
+  if (PERINGKAT[tertinggi] >= 1) jadwal(() => lapisan.classList.replace("sinar-R", "sinar-SR"), 800);
+  if (tertinggi === "SSR") jadwal(() => lapisan.classList.replace("sinar-SR", "sinar-SSR"), 1400);
+  jadwal(() => $("kotakPusaka").classList.add("terbuka"), tertinggi === "SSR" ? 2000 : 1600);
+  if (tertinggi === "SSR") {
+    jadwal(() => lapisan.classList.add("kilat"), 2150);       // kilat putih khusus SSR
+    jadwal(() => tampilkanHasil(false), 2600);
+  } else {
+    jadwal(() => tampilkanHasil(false), 2000);
+  }
+}
+
+function tampilkanHasil(langsungBuka) {
+  hentikanAnimasi();
+  $("lapisanKotak").hidden = true;
+  if (!hasilTertunda) return;
+  const { hasil, kali } = hasilTertunda;
+  hasilTertunda = null;
   const grid = $("gridHasil");
   grid.innerHTML = "";
   grid.className = "grid-hasil" + (kali === 1 ? " tunggal" : "");
-  const adaSSR = data.hasil.some((k) => k.rarity === "SSR");
+  const adaSSR = hasil.some((k) => k.rarity === "SSR");
   $("judulHasil").textContent = adaSSR ? "Legenda SSR Muncul!" : "Hasil Tarik " + kali + "x";
   $("judulHasil").className = "hasil-judul" + (adaSSR ? " ssr" : "");
-  data.hasil.forEach((k, i) => {
+  $("bukaSemua").hidden = kali === 1;
+  hasil.forEach((k, i) => {
     const wadah = document.createElement("div");
-    wadah.className = "balik" + (k.rarity === "SSR" ? " ssr-cahaya" : "");
+    wadah.className = "balik" + (k.rarity === "SSR" ? " ssr-cahaya" : "") + (langsungBuka ? " buka instan" : "");
     const dalam = document.createElement("div");
     dalam.className = "balik-dalam";
     dalam.innerHTML = `<div class="punggung"><span>GLN</span></div>`;
@@ -106,9 +146,17 @@ async function tarik(kali) {
     wadah.appendChild(dalam);
     wadah.onclick = () => wadah.classList.add("buka");
     grid.appendChild(wadah);
-    setTimeout(() => wadah.classList.add("buka"), 450 + i * 220);
+    if (!langsungBuka) setTimeout(() => wadah.classList.add("buka"), 350 + i * 220);
   });
   $("lapisanHasil").hidden = false;
+}
+
+// ---------- tarik ----------
+async function tarik(kali) {
+  $("tarik1").disabled = $("tarik10").disabled = true;
+  const data = await api("/api/tarik", { kali });
+  if (!data) { perbaruiHeader(state); return; }
+  animasiKotak(data.hasil, kali);
 }
 
 // ---------- koleksi ----------
@@ -174,9 +222,10 @@ async function muatRiwayat() {
   wadah.innerHTML = data.riwayat.length ? "" : `<div class="kosong">Belum ada tarikan.</div>`;
   data.riwayat.forEach(([waktu, nama, rarity]) => {
     const inisial = nama.split(" ").slice(0, 2).map((k) => k[0]).join("").toUpperCase();
+    const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const baris = document.createElement("div");
     baris.className = "baris-riwayat";
-    baris.innerHTML = `<div class="mini ${rarity}">${inisial}</div>
+    baris.innerHTML = `<div class="mini ${rarity}">${inisial}<img src="img/${slug}.webp" alt="" loading="lazy" onerror="this.remove()"></div>
       <div class="isi"><b>${nama}</b><span>${waktu}</span></div><span class="label-r ${rarity}">${rarity}</span>`;
     wadah.appendChild(baris);
   });
@@ -227,6 +276,7 @@ document.querySelectorAll("#pilihFilter button").forEach((b) => (b.onclick = () 
 
 $("tarik1").onclick = () => tarik(1);
 $("tarik10").onclick = () => tarik(10);
+$("lewati").onclick = () => tampilkanHasil(true);
 $("bukaSemua").onclick = () => document.querySelectorAll("#gridHasil .balik").forEach((b) => b.classList.add("buka"));
 $("tutupHasil").onclick = () => { $("lapisanHasil").hidden = true; };
 $("soalBerikut").onclick = muatSoal;

@@ -6,6 +6,7 @@ Isi folder:
   static/index.html  -> halaman aplikasi
   static/style.css   -> tampilan
   static/app.js      -> interaksi di browser
+  static/img/        -> ilustrasi kartu (jangan dihapus; kalau hilang, kartu tampil dengan inisial)
   data/              -> dibuat otomatis (simpan_gacha.json, koleksi.csv, riwayat.csv)
 
 1. SIAPKAN PYTHON
@@ -20,7 +21,7 @@ Isi folder:
    - Terminal akan menampilkan:
        Buka di laptop : http://localhost:8000
        Buka di HP     : http://192.168.x.x:8000  (WiFi yang sama)
-   - Buka browser (Chrome/Edge) lalu ketik  localhost:8000
+   - Browser akan terbuka otomatis. Kalau tidak, buka Chrome/Edge lalu ketik  localhost:8000
 
 3. BUKA DARI HP
    - Sambungkan HP ke WiFi yang SAMA dengan laptop.
