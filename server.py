@@ -564,6 +564,9 @@ def main():
     if pesan_muat:
         print("Peringatan     :", pesan_muat)
     print("Tekan Ctrl+C untuk menghentikan server.")
+    # Buka browser otomatis sesaat setelah server siap (tidak menghentikan server bila gagal)
+    import threading, webbrowser
+    threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{PORT}")).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
