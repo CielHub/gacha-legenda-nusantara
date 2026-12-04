@@ -1,0 +1,48 @@
+CARA MENJALANKAN GACHA LEGENDA NUSANTARA (VERSI WEB)
+====================================================
+
+Isi folder:
+  server.py          -> server + logika gacha (Python, tanpa install tambahan)
+  static/index.html  -> halaman aplikasi
+  static/style.css   -> tampilan
+  static/app.js      -> interaksi di browser
+  data/              -> dibuat otomatis (simpan_gacha.json, koleksi.csv, riwayat.csv)
+
+1. SIAPKAN PYTHON
+   - Kalau belum ada, install Python 3 dari https://www.python.org/downloads/
+   - Saat install di Windows, centang "Add Python to PATH".
+   - Tidak perlu install Flask atau library lain.
+
+2. JALANKAN DI LAPTOP
+   - Ekstrak zip ini, lalu buka foldernya di VS Code (File > Open Folder).
+   - Buka terminal: Terminal > New Terminal.
+   - Ketik:  python server.py
+   - Terminal akan menampilkan:
+       Buka di laptop : http://localhost:8000
+       Buka di HP     : http://192.168.x.x:8000  (WiFi yang sama)
+   - Buka browser (Chrome/Edge) lalu ketik  localhost:8000
+
+3. BUKA DARI HP
+   - Sambungkan HP ke WiFi yang SAMA dengan laptop.
+   - Di browser HP, ketik alamat "Buka di HP" yang muncul di terminal,
+     contoh: http://192.168.1.5:8000  (angkanya bisa beda di tiap WiFi).
+   - Kalau muncul jendela "Windows Defender Firewall" saat pertama kali
+     menjalankan server, pilih Allow / Izinkan untuk jaringan Private.
+   - Kalau HP tetap tidak bisa membuka:
+       * pastikan laptop dan HP di WiFi yang sama (bukan data seluler),
+       * pengaturan jaringan WiFi di laptop diset "Private", bukan "Public",
+       * WiFi kampus/kafe kadang memblokir antar-perangkat; coba hotspot HP:
+         nyalakan hotspot di HP, sambungkan laptop ke hotspot itu,
+         jalankan ulang server, lalu buka alamat baru yang tercetak.
+
+4. MENGHENTIKAN SERVER
+   - Klik terminal lalu tekan Ctrl + C. Data otomatis tersimpan di folder data/.
+   - Selama server mati, aplikasi tidak bisa dibuka dari HP maupun laptop.
+
+CATATAN
+   - Data hanya satu (satu pemain). Laptop dan HP memakai data yang sama.
+   - Permata dari kartu hanya bertambah selama halaman dibuka
+     (paling banyak 30 detik dihitung kalau halaman sempat ditutup).
+   - Kalau muncul "Port 8000 sedang dipakai", tutup server lama dulu.
+   - Kode hadiah: NUSA-2026-AB12, UNPM-2026-TPL4, GACH-0303-SSR1 (sekali pakai).
+   - Kalau file data rusak, aplikasi mulai dari awal dan memberi peringatan.

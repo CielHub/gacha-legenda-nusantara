@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141833">
+<title>Gacha Legenda Nusantara</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="atas">
+  <div class="merek">
+    <div class="logo">GLN</div>
+    <div>
+      <div class="judul-app">Legenda Nusantara</div>
+      <button class="nama-pemain" id="tombolNama" title="Ganti nama">
+        <span id="namaPemain">Pemain</span>
+        <svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M3 17.3V21h3.7l11-11-3.7-3.7-11 11zm17.7-10.2a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.9-1.7z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dompet">
+    <div class="permata" id="kotakPermata">
+      <svg class="ikon-permata" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#5EEAD4"/><path d="M2 9h20L12 21z" fill="#14B8A6"/><path d="M6 3l3 6h6l3-6" fill="#99F6E4"/></svg>
+      <span id="jumlahPermata">0</span>
+    </div>
+    <div class="per-menit" id="perMenit">+0 / menit</div>
+  </div>
+</header>
+
+<nav class="menu" id="menu">
+  <button data-v="tarik" class="aktif"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6L22 9.3l-5.4 4.8 1.6 7.1L12 17.5 5.8 21.2l1.6-7.1L2 9.3l7.1-.7z"/></svg><span>Tarik</span></button>
+  <button data-v="koleksi"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v9H4zm9 0h7v6h-7zM4 15h7v5H4zm9-3h7v8h-7z"/></svg><span>Koleksi</span></button>
+  <button data-v="kuis"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm2.1-7.8-.9.9c-.7.7-1.2 1.3-1.2 2.9h-2v-.5c0-1.1.5-2.1 1.2-2.9l1.2-1.3a2 2 0 1 0-3.4-1.4H8a4 4 0 1 1 7.1 2.3z"/></svg><span>Kuis</span></button>
+  <button data-v="riwayat"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.9l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg><span>Riwayat</span></button>
+  <button data-v="statistik"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 20h16v2H2V2h2zm2-3V9h3v8zm5 0V4h3v13zm5 0v-6h3v6z"/></svg><span>Statistik</span></button>
+</nav>
+
+<main>
+  <!-- ===== TARIK ===== -->
+  <section id="v-tarik" class="tampilan aktif">
+    <div class="kolom-kiri">
+    <div class="spanduk">
+      <div class="bintang-langit"></div>
+      <div class="spanduk-isi">
+        <div class="label-acara">Panggilan Legenda</div>
+        <h1>Kumpulkan Pahlawan<br>Nusantara</h1>
+        <div class="peluang">
+          <span class="chip ssr">SSR 3%</span><span class="chip sr">SR 17%</span><span class="chip r">R 80%</span>
+        </div>
+        <div class="pity">
+          <div class="pity-teks"><span>SSR terjamin dalam</span><b id="sisaPity">50</b><span>tarikan</span></div>
+          <div class="pity-bar"><div id="pityIsi"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="aksi-tarik">
+      <button class="tombol-tarik satu" id="tarik1"><span>Tarik 1x</span><small><i class="gem"></i>160</small></button>
+      <button class="tombol-tarik sepuluh" id="tarik10"><span>Tarik 10x</span><small><i class="gem"></i>1.600 &middot; min. 1 SR</small></button>
+    </div>
+    </div>
+    <div class="kolom-kanan">
+    <div class="baris-panel">
+      <div class="panel">
+        <div class="panel-judul">Hadiah Harian</div>
+        <p class="redup">Klaim 480 Permata satu kali setiap hari.</p>
+        <button class="tombol utama" id="tombolHarian">Klaim +480</button>
+      </div>
+      <div class="panel">
+        <div class="panel-judul">Kode Hadiah</div>
+        <p class="redup">Format: XXXX-0000-XXXX</p>
+        <div class="input-baris">
+          <input id="inputKode" placeholder="NUSA-2026-AB12" maxlength="20" autocomplete="off" autocapitalize="characters">
+          <button class="tombol" id="tombolKode">Tukar</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-judul">Penghasilan Kartu</div>
+      <div class="hasil-rarity">
+        <div><span class="titik ssr"></span>SSR <b>+10</b> / 10 dtk</div>
+        <div><span class="titik sr"></span>SR <b>+5</b> / 15 dtk</div>
+        <div><span class="titik r"></span>R <b>+2</b> / 20 dtk</div>
+      </div>
+      <p class="redup kecil">Dikali level kartu (maks. Lv 5). Kartu Lv 5 yang didapat lagi ditukar menjadi Permata.</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== KOLEKSI ===== -->
+  <section id="v-koleksi" class="tampilan">
+    <div class="kepala-tampilan">
+      <h2>Koleksi <span class="redup" id="jumlahKoleksi">0/18</span></h2>
+    </div>
+    <div class="kontrol">
+      <div class="grup-chip" id="pilihUrut">
+        <button data-u="rarity" class="aktif">Rarity</button><button data-u="nama">Nama</button><button data-u="level">Level</button>
+      </div>
+      <div class="grup-chip" id="pilihFilter">
+        <button data-f="Semua" class="aktif">Semua</button><button data-f="SSR">SSR</button><button data-f="SR">SR</button><button data-f="R">R</button>
+      </div>
+    </div>
+    <div class="grid-kartu" id="gridKoleksi"></div>
+  </section>
+
+  <!-- ===== KUIS ===== -->
+  <section id="v-kuis" class="tampilan">
+    <div class="kepala-tampilan">
+      <h2>Kuis Legenda</h2>
+      <div class="sisa-kuis" id="sisaKuis">5/5 soal</div>
+    </div>
+    <div class="panel kuis" id="panelKuis">
+      <div class="label-soal">Jawaban benar <b>+80</b> Permata</div>
+      <div class="pertanyaan" id="pertanyaan">Memuat soal...</div>
+      <div class="pilihan" id="pilihan"></div>
+      <div class="umpan" id="umpan"></div>
+      <button class="tombol utama" id="soalBerikut" hidden>Soal Berikutnya</button>
+    </div>
+  </section>
+
+  <!-- ===== RIWAYAT ===== -->
+  <section id="v-riwayat" class="tampilan">
+    <div class="kepala-tampilan"><h2>Riwayat Tarikan</h2><span class="redup" id="totalRiwayat"></span></div>
+    <div class="daftar-riwayat" id="daftarRiwayat"></div>
+  </section>
+
+  <!-- ===== STATISTIK ===== -->
+  <section id="v-statistik" class="tampilan">
+    <div class="kepala-tampilan"><h2>Statistik</h2></div>
+    <div class="kotak-angka" id="kotakAngka"></div>
+    <div class="panel">
+      <div class="panel-judul">Hasil vs Peluang Resmi</div>
+      <div id="barRarity"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-judul">Asal Permata</div>
+      <div id="asalPermata"></div>
+    </div>
+  </section>
+</main>
+
+<!-- hasil tarikan -->
+<div class="lapisan" id="lapisanHasil" hidden>
+  <div class="hasil-kotak">
+    <div class="hasil-judul" id="judulHasil">Hasil Tarikan</div>
+    <div class="grid-hasil" id="gridHasil"></div>
+    <div class="hasil-aksi">
+      <button class="tombol" id="bukaSemua">Buka Semua</button>
+      <button class="tombol utama" id="tutupHasil">Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<!-- ganti nama -->
+<div class="lapisan" id="lapisanNama" hidden>
+  <div class="dialog">
+    <div class="panel-judul">Ganti Nama Pemain</div>
+    <p class="redup kecil">3-15 karakter, diawali huruf, hanya huruf, angka, dan garis bawah.</p>
+    <input id="inputNama" maxlength="20" autocomplete="off">
+    <div class="hasil-aksi">
+      <button class="tombol" id="batalNama">Batal</button>
+      <button class="tombol utama" id="simpanNama">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
