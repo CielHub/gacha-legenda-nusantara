@@ -95,6 +95,7 @@ for _ in range(300):
 cek("semua 30 karakter bisa didapat", len(dapat) == 30)
 m = g.MesinGacha(); m.koleksi = {"Prabu Siliwangi": 1}
 k = [x for x in m.daftar_koleksi() if x["nama"] == "Prabu Siliwangi"][0]
+cek("inisial mengabaikan kurung", g.inisial("Toba (Samosir)") == "T" and g.inisial("Darmi (Batu Menangis)") == "D" and g.inisial("Si Pitung") == "SP")
 cek("koleksi mengirim alamat gambar", k["gambar"] == ("img/prabu-siliwangi.webp" if "Prabu Siliwangi" in ada else ""))
 
 # simpan versi lama (tanpa kunci baru) & file rusak

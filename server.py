@@ -194,7 +194,8 @@ def gambar_kartu(nama):
 
 def inisial(nama):
     """Mengambil huruf depan maksimal dua kata, contoh 'Si Pitung' -> 'SP'."""
-    return "".join(kata[0] for kata in nama.split()[:2]).upper()
+    kata_nama = nama.split("(")[0].split()           # abaikan keterangan dalam kurung
+    return "".join(kata[0] for kata in kata_nama[:2]).upper()
 
 
 # ======================== LOGIKA GACHA ========================

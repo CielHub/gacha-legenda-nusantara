@@ -221,7 +221,7 @@ async function muatRiwayat() {
   $("totalRiwayat").textContent = data.total + " tarikan";
   wadah.innerHTML = data.riwayat.length ? "" : `<div class="kosong">Belum ada tarikan.</div>`;
   data.riwayat.forEach(([waktu, nama, rarity]) => {
-    const inisial = nama.split(" ").slice(0, 2).map((k) => k[0]).join("").toUpperCase();
+    const inisial = nama.split("(")[0].trim().split(" ").slice(0, 2).map((k) => k[0]).join("").toUpperCase();
     const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const baris = document.createElement("div");
     baris.className = "baris-riwayat";
